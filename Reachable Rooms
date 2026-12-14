@@ -1,0 +1,101 @@
+
+class Solution {
+
+    void dfs1(int u, ArrayList<ArrayList<Integer>> adj,
+              boolean[] vis, Stack<Integer> st) {
+
+        vis[u] = true;
+
+        for (int v : adj.get(u)) {
+            if (!vis[v]) {
+                dfs1(v, adj, vis, st);
+            }
+        }
+
+        st.push(u);
+    }
+
+    void dfs2(int u, ArrayList<ArrayList<Integer>> rev,
+              boolean[] vis, int[] comp, int id) {
+
+        vis[u] = true;
+        comp[u] = id;
+
+        for (int v : rev.get(u)) {
+            if (!vis[v]) {
+                dfs2(v, rev, vis, comp, id);
+            }
+        }
+    }
+
+    public int reachableRooms(int n, int[][] gates) {
+
+        ArrayList<ArrayList<Integer>> adj = new ArrayList<>();
+        ArrayList<ArrayList<Integer>> rev = new ArrayList<>();
+
+        for (int i = 0; i <= n; i++) {
+            adj.add(new ArrayList<>());
+            rev.add(new ArrayList<>());
+        }
+
+        for (int[] e : gates) {
+            adj.get(e[0]).add(e[1]);
+            rev.get(e[1]).add(e[0]);
+        }
+
+        boolean[] vis = new boolean[n + 1];
+        Stack<Integer> st = new Stack<>();
+
+        // First DFS
+        for (int i = 1; i <= n; i++) {
+            if (!vis[i]) {
+                dfs1(i, adj, vis, st);
+            }
+        }
+
+        // Second DFS
+        java.util.Arrays.fill(vis, false);
+
+        int[] comp = new int[n + 1];
+        int[] size = new int[n + 1];
+        int id = 0;
+
+        while (!st.isEmpty()) {
+            int u = st.pop();
+
+            if (!vis[u]) {
+                id++;
+                dfs2(u, rev, vis, comp, id);
+            }
+        }
+
+        // Count size of each SCC
+        for (int i = 1; i <= n; i++) {
+            size[comp[i]]++;
+        }
+
+        // Count sink SCCs
+        boolean[] hasOutgoing = new boolean[id + 1];
+
+        for (int[] e : gates) {
+            int u = e[0];
+            int v = e[1];
+
+            if (comp[u] != comp[v]) {
+                hasOutgoing[comp[u]] = true;
+            }
+        }
+
+        int sinkCount = 0;
+        int answer = 0;
+
+        for (int i = 1; i <= id; i++) {
+            if (!hasOutgoing[i]) {
+                sinkCount++;
+                answer = size[i];
+            }
+        }
+
+        return sinkCount == 1 ? answer : 0;
+    }
+}
