@@ -1,0 +1,77 @@
+
+import java.util.*;
+
+class Solution {
+
+    Boolean[][][] dp = new Boolean[41][41][2001];
+
+    public boolean possiblyEquals(String s1, String s2) {
+        return solve(s1, s2, 0, 0, 1000);
+    }
+
+    boolean solve(String s1, String s2, int i, int j, int diff) {
+
+        if (i == s1.length() && j == s2.length())
+            return diff == 1000;
+
+        if (dp[i][j][diff] != null)
+            return dp[i][j][diff];
+
+        boolean ans = false;
+
+        // Process digits in s1
+        if (i < s1.length() && Character.isDigit(s1.charAt(i))) {
+            int num = 0;
+
+            for (int x = i; x < s1.length() &&
+                 Character.isDigit(s1.charAt(x)); x++) {
+
+                num = num * 10 + (s1.charAt(x) - '0');
+
+                if (solve(s1, s2, x + 1, j, diff + num))
+                    return dp[i][j][diff] = true;
+            }
+        }
+
+        // Process digits in s2
+        if (j < s2.length() && Character.isDigit(s2.charAt(j))) {
+            int num = 0;
+
+            for (int x = j; x < s2.length() &&
+                 Character.isDigit(s2.charAt(x)); x++) {
+
+                num = num * 10 + (s2.charAt(x) - '0');
+
+                if (solve(s1, s2, i, x + 1, diff - num))
+                    return dp[i][j][diff] = true;
+            }
+        }
+
+        // Match letters using available wildcard characters
+        if (diff > 1000 && j < s2.length() &&
+            Character.isLetter(s2.charAt(j))) {
+
+            if (solve(s1, s2, i, j + 1, diff - 1))
+                return dp[i][j][diff] = true;
+        }
+
+        if (diff < 1000 && i < s1.length() &&
+            Character.isLetter(s1.charAt(i))) {
+
+            if (solve(s1, s2, i + 1, j, diff + 1))
+                return dp[i][j][diff] = true;
+        }
+
+        // Match two letters directly
+        if (diff == 1000 && i < s1.length() &&
+            j < s2.length() &&
+            Character.isLetter(s1.charAt(i)) &&
+            s1.charAt(i) == s2.charAt(j)) {
+
+            if (solve(s1, s2, i + 1, j + 1, diff))
+                return dp[i][j][diff] = true;
+        }
+
+        return dp[i][j][diff] = ans;
+    }
+}
