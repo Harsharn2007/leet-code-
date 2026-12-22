@@ -1,0 +1,42 @@
+
+import java.util.Arrays;
+
+class Solution {
+    public int minDeletion(String s, int k) {
+        int[] freq = new int[26];
+
+        // Count character frequencies
+        for (int i = 0; i < s.length(); i++) {
+            freq[s.charAt(i) - 'a']++;
+        }
+
+        // Count distinct characters
+        int distinct = 0;
+        for (int f : freq) {
+            if (f > 0) {
+                distinct++;
+            }
+        }
+
+        // Already at most k distinct characters
+        if (distinct <= k) {
+            return 0;
+        }
+
+        // Sort frequencies
+        Arrays.sort(freq);
+
+        // Delete characters with smallest frequencies
+        int deletions = 0;
+        int remove = distinct - k;
+
+        for (int i = 0; i < 26 && remove > 0; i++) {
+            if (freq[i] > 0) {
+                deletions += freq[i];
+                remove--;
+            }
+        }
+
+        return deletions;
+    }
+}
