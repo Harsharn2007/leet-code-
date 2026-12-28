@@ -1,0 +1,59 @@
+
+class Solution {
+    public int minLights(int[] lights) {
+
+        int n = lights.length;
+        int[] diff = new int[n + 1];
+
+        // Step 1: Mark existing bulb coverage
+        for (int i = 0; i < n; i++) {
+
+            if (lights[i] > 0) {
+
+                int left = Math.max(0, i - lights[i]);
+                int right = Math.min(n - 1, i + lights[i]);
+
+                diff[left]++;
+                diff[right + 1]--;
+            }
+        }
+
+        // Step 2: Calculate visible positions
+        int[] visible = new int[n];
+        int coverage = 0;
+
+        for (int i = 0; i < n; i++) {
+            coverage += diff[i];
+            visible[i] = coverage > 0 ? 1 : 0;
+        }
+
+        // Step 3: Greedily install additional bulbs
+        int count = 0;
+        int i = 0;
+
+        while (i < n) {
+
+            if (visible[i] == 1) {
+                i++;
+            } 
+            else {
+                count++;
+
+                // Install bulb at i + 1 if possible.
+                // This covers i, i+1 and i+2.
+                int position = Math.min(i + 1, n - 1);
+
+                int left = Math.max(0, position - 1);
+                int right = Math.min(n - 1, position + 1);
+
+                for (int j = left; j <= right; j++) {
+                    visible[j] = 1;
+                }
+
+                i++;
+            }
+        }
+
+        return count;
+    }
+}
